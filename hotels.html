@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharaoh Tours - Hotels</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark-bg: #0f0f0f;
+            --light-bg: #fdfcf0;
+            --card-bg-dark: #1b1b1b;
+        }
+
+        body { margin: 0; transition: 0.4s; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+        body.dark-mode { background-color: var(--dark-bg); color: #fff; }
+        body.light-mode { background-color: var(--light-bg); color: #333; }
+
+        /* Navbar */
+        nav { padding: 10px 20px; position: fixed; width: 100%; top: 0; z-index: 1000; border-bottom: 2px solid var(--gold); }
+        body.dark-mode nav { background: rgba(0,0,0,0.95); }
+        body.light-mode nav { background: rgba(255,255,255,0.95); box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+
+        .logo { font-size: 1.4rem; font-weight: 900; color: var(--gold); text-decoration: none; }
+        .nav-link { font-weight: 600; color: inherit !important; transition: 0.3s; }
+        .nav-link:hover { color: var(--gold) !important; }
+        .contact-link { color: #ff4d4d !important; }
+
+        /* Hero & Search */
+        .hotel-hero { position: relative; padding: 120px 0 60px; min-height: 450px; display: flex; align-items: center; }
+        .hero-img-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+        .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: -1; }
+        
+        .search-container { background: var(--card-bg-dark); border-radius: 15px; border: 1px solid var(--gold); padding: 25px; }
+        body.light-mode .search-container { background: #fff; }
+
+        .theme-toggle { background: var(--gold); border: none; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; }
+
+        /* Cards */
+        .hotel-card { background: var(--card-bg-dark); border-radius: 15px; overflow: hidden; border: 1px solid rgba(212,175,55,0.2); transition: 0.4s; cursor: pointer; height: 100%; }
+        body.light-mode .hotel-card { background: #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .hotel-card:hover { transform: translateY(-8px); border-color: var(--gold); }
+        .hotel-img { width: 100%; height: 220px; object-fit: cover; }
+        
+        .btn-gold { background: var(--gold); color: #000; font-weight: bold; border: none; padding: 12px; border-radius: 8px; width: 100%; }
+
+        /* Modal Customization */
+        .modal-content { border: 2px solid var(--gold); border-radius: 20px; }
+        body.dark-mode .modal-content { background: #1b1b1b; color: white; }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4 text-center">
+                <div class="display-1 mb-3">✅</div>
+                <h2 id="modal-msg"></h2>
+                <p id="modal-sub" class="lead"></p>
+                <button type="button" class="btn-gold" data-bs-dismiss="modal" id="modal-btn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg text-center">
+        <div class="container-fluid">
+            <a href="home.html" class="logo me-lg-4" id="nav-logo">𓂀 Pharaoh Tours</a>
+            <button class="navbar-toggler bg-warning" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="home.html" id="link-home"></a></li>
+                    <li class="nav-item"><a class="nav-link" href="flights.html" id="link-flights"></a></li>
+                    <li class="nav-item"><a class="nav-link" href="hotels.html" id="link-hotels" style="color:var(--gold) !important"></a></li>
+                    <li class="nav-item"><a class="nav-link" href="currency.html" id="link-currency"></a></li>
+                    <li class="nav-item"><a class="nav-link contact-link" href="contact.html" id="link-contact"></a></li>
+                </ul>
+                <div class="d-flex gap-2 flex-wrap justify-content-center">
+                    <select id="currency-select" class="form-select form-select-sm w-auto shadow-none" onchange="updatePrices()">
+                        <option value="USD">USD ($)</option>
+                        <option value="EGP">EGP (ج.م)</option>
+                        <option value="EUR">EUR (€)</option>
+                    </select>
+                    <select id="lang-select" class="form-select form-select-sm w-auto shadow-none" onchange="changeLang()">
+                        <option value="en">English</option>
+                        <option value="ar">العربية</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                    </select>
+                    <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">🌙</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hotel-hero text-center">
+        <img src="image/ف3.jpg" alt="Background" class="hero-img-bg">
+        <div class="hero-overlay"></div>
+        <div class="container">
+            <h1 id="hero-title" class="display-4 fw-bold text-warning mb-4"></h1>
+            <div class="search-container shadow-lg">
+                <div class="row g-3 text-start">
+                    <div class="col-lg-4 col-md-6">
+                        <label id="lbl-dest" class="form-label text-warning fw-bold small"></label>
+                        <input type="text" id="dest-city" class="form-control" placeholder="...">
+                    </div>
+                    <div class="col-lg-2 col-md-3 col-6">
+                        <label id="lbl-checkin" class="form-label text-warning fw-bold small"></label>
+                        <input type="date" id="checkin" class="form-control">
+                    </div>
+                    <div class="col-lg-2 col-md-3 col-6">
+                        <label id="lbl-checkout" class="form-label text-warning fw-bold small"></label>
+                        <input type="date" id="checkout" class="form-control">
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-6">
+                        <label id="lbl-guests" class="form-label text-warning fw-bold small"></label>
+                        <input type="number" id="guests-num" class="form-control" value="1" min="1">
+                    </div>
+                    <div class="col-lg-2 col-md-6 col-6">
+                        <label id="lbl-range" class="form-label text-warning fw-bold small"></label>
+                        <select id="price-range" class="form-select">
+                            <option value="luxury" id="opt-lux"></option>
+                            <option value="standard" id="opt-std"></option>
+                            <option value="budget" id="opt-bud"></option>
+                        </select>
+                    </div>
+                    <div class="col-12 mt-4">
+                        <div id="error-msg" class="alert alert-danger py-2" style="display:none"></div>
+                        <button class="btn-gold" id="btn-search" onclick="searchHotels()"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container my-5">
+        <h2 class="text-center mb-5 text-warning" id="rec-title"></h2>
+        <div class="row g-4" id="hotels-display"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const translations = {
+            en: {
+                home: "Home", flights: "Flights", hotels: "Hotels", currency: "Currency", contact: "Contact",
+                title: "Discover Royal Stays", dest: "Destination", in: "Check-in", out: "Check-out",
+                guests: "Guests", range: "Price Range", search: "Search Hotels", rec: "Recommended for You",
+                results: "Results in", err: "Please enter a destination!", lux: "Luxury 💎", std: "Standard", bud: "Budget", night: "Night",
+                booked: "Booking Successful!", sub: "We wish you a royal stay in", ok: "OK"
+            },
+            ar: {
+                home: "الرئيسية", flights: "الطيران", hotels: "الفنادق", currency: "العملة", contact: "اتصل بنا",
+                title: "اكتشف الإقامات الملكية", dest: "الوجهة", in: "وصول", out: "مغادرة",
+                guests: "عدد الضيوف", range: "فئة السعر", search: "بحث عن فنادق", rec: "مقترحات لك",
+                results: "نتائج البحث في", err: "يرجى كتابة اسم الوجهة!", lux: "فاخر 💎", std: "متوسط", bud: "اقتصادي", night: "ليلة",
+                booked: "تم الحجز بنجاح!", sub: "نتمنى لك إقامة ملكية سعيدة في", ok: "موافق"
+            },
+            fr: {
+                home: "Accueil", flights: "Vols", hotels: "Hôtels", currency: "Devise", contact: "Contact",
+                title: "Découvrez des séjours royaux", dest: "Destination", in: "Arrivée", out: "Départ",
+                guests: "Invités", range: "Prix", search: "Chercher", rec: "Recommandé",
+                results: "Résultats pour", err: "Entrez une destination!", lux: "Luxe 💎", std: "Standard", bud: "Économique", night: "Nuit",
+                booked: "Réservation réussie!", sub: "Séjour royal à", ok: "OK"
+            },
+            es: {
+                home: "Inicio", flights: "Vuelos", hotels: "Hoteles", currency: "Moneda", contact: "Contacto",
+                title: "Descubre estancias reales", dest: "Destino", in: "Entrada", out: "Salida",
+                guests: "Huéspedes", range: "Rango", search: "Buscar", rec: "Recomendado",
+                results: "Resultados en", err: "¡Ingresa un destino!", lux: "Lujo 💎", std: "Estándar", bud: "Económico", night: "Noche",
+                booked: "¡Reserva exitosa!", sub: "Estancia real en", ok: "OK"
+            }
+        };
+
+        const exchangeRates = { USD: 1, EGP: 50, EUR: 0.85 };
+        const currencySymbols = { USD: "$", EGP: "ج.م", EUR: "€" };
+        let currentShownHotels = [];
+
+        function changeLang() {
+            const lang = document.getElementById('lang-select').value;
+            localStorage.setItem('selectedLang', lang); // Toggle saved
+            const t = translations[lang];
+            
+            document.getElementById('main-html').dir = (lang === 'ar' ? 'rtl' : 'ltr');
+            document.getElementById('main-html').lang = lang;
+
+            // Update UI Text
+            const ids = ['home', 'flights', 'hotels', 'currency', 'contact', 'title', 'dest', 'checkin', 'checkout', 'guests', 'range', 'search', 'rec'];
+            ids.forEach(id => {
+                const el = document.getElementById(`link-${id}`) || document.getElementById(`hero-${id}`) || document.getElementById(`lbl-${id}`) || document.getElementById(`btn-${id}`) || document.getElementById(`rec-${id}`);
+                if(el) el.innerText = t[id] || t.home;
+            });
+            
+            document.getElementById('opt-lux').innerText = t.lux;
+            document.getElementById('opt-std').innerText = t.std;
+            document.getElementById('opt-bud').innerText = t.bud;
+            document.getElementById('modal-btn').innerText = t.ok;
+
+            updatePrices();
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            body.classList.toggle('dark-mode');
+            body.classList.toggle('light-mode');
+            const isDark = body.classList.contains('dark-mode');
+            document.getElementById('theme-btn').innerText = isDark ? "🌙" : "☀️";
+            localStorage.setItem('pref-theme', isDark ? 'dark' : 'light'); // Toggle saved
+        }
+
+        function renderHotels(hotelsList) {
+            const container = document.getElementById('hotels-display');
+            const lang = document.getElementById('lang-select').value;
+            const curr = document.getElementById('currency-select').value;
+            const rate = exchangeRates[curr];
+            const symbol = currencySymbols[curr];
+
+            container.innerHTML = hotelsList.map(h => `
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="hotel-card shadow" onclick="bookHotel('${h.name}', '${h.city}')">
+                        <img src="${h.img}" class="hotel-img" alt="${h.name}">
+                        <div class="p-3">
+                            <div class="text-warning mb-1">${h.stars}</div>
+                            <h5 class="fw-bold">${h.name}</h5>
+                            <p class="small opacity-75 mb-2">📍 ${h.city}</p>
+                            <div class="text-warning fw-bold fs-5">${Math.round(h.price * rate).toLocaleString()} ${symbol} / ${translations[lang].night}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            currentShownHotels = hotelsList;
+        }
+
+        function searchHotels() {
+            const dest = document.getElementById('dest-city').value.trim();
+            const range = document.getElementById('price-range').value;
+            const lang = document.getElementById('lang-select').value;
+            const error = document.getElementById('error-msg');
+
+            if(!dest) {
+                error.innerText = translations[lang].err;
+                error.style.display = 'block';
+                return;
+            }
+            error.style.display = 'none';
+            
+            const results = [
+                { name: `${dest} Grand Hotel`, city: dest, price: range === 'luxury' ? 500 : 150, stars: "⭐⭐⭐⭐⭐", img: "image/ف1.jpg" },
+                { name: `Royal ${dest} Resort`, city: dest, price: range === 'luxury' ? 700 : 250, stars: "⭐⭐⭐⭐", img: "image/ف9.jpg" }
+            ];
+            renderHotels(results);
+            window.scrollTo({ top: document.getElementById('rec-title').offsetTop - 100, behavior: 'smooth' });
+        }
+
+        function bookHotel(name, city) {
+            const lang = document.getElementById('lang-select').value;
+            document.getElementById('modal-msg').innerText = translations[lang].booked;
+            document.getElementById('modal-sub').innerText = `${name} - ${translations[lang].sub} ${city}`;
+            new bootstrap.Modal(document.getElementById('bookingModal')).show();
+        }
+
+        function updatePrices() { if(currentShownHotels.length) renderHotels(currentShownHotels); }
+
+        window.onload = () => {
+            // Apply Saved Toggle Preferences
+            const savedTheme = localStorage.getItem('pref-theme') || 'dark';
+            if(savedTheme === 'light') toggleTheme();
+            
+            const savedLang = localStorage.getItem('selectedLang') || 'ar';
+            document.getElementById('lang-select').value = savedLang;
+            changeLang();
+
+            renderHotels([
+                { name: "Cairo Nile Plaza", city: "Cairo", price: 500, stars: "⭐⭐⭐⭐⭐", img: "image/ف1.jpg" },
+                { name: "Luxor Heritage", city: "Luxor", price: 200, stars: "⭐⭐⭐⭐", img: "image/ف9.jpg" },
+                { name: "Aswan View", city: "Aswan", price: 60, stars: "⭐⭐⭐", img: "image/فندق اسوان.png" }
+            ]);
+        };
+    </script>
+</body>
+</html>

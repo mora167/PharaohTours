@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharaoh Tours - Currency Converter</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark-bg: #0f0f0f;
+            --light-bg: #fdfcf0;
+            --card-bg: #1b1b1b;
+        }
+
+        body { transition: 0.4s; font-family: 'Segoe UI', sans-serif; padding-top: 80px; min-height: 100vh; overflow-x: hidden; }
+        body.dark-mode { background-color: var(--dark-bg); color: #fff; }
+        body.light-mode { background-color: var(--light-bg); color: #333; }
+
+        /* Navbar */
+        .navbar {
+            border-bottom: 2px solid var(--gold);
+            background: rgba(0,0,0,0.95) !important;
+        }
+        body.light-mode .navbar { background: rgba(255,255,255,0.95) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+
+        .logo { font-size: 1.5rem; font-weight: 900; color: var(--gold) !important; text-decoration: none; }
+        .nav-link { color: inherit !important; font-weight: 600; transition: 0.3s; }
+        .nav-link:hover { color: var(--gold) !important; }
+
+        /* Converter Card */
+        .converter-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            margin: 20px auto;
+            max-width: 550px;
+        }
+        body.light-mode .converter-card { background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+
+        .form-label { color: var(--gold); font-weight: bold; margin-bottom: 8px; }
+        
+        .form-control, .form-select {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--gold);
+            color: inherit;
+            padding: 12px;
+            font-size: 1.1rem;
+        }
+        .form-control:focus, .form-select:focus { 
+            background: rgba(255,255,255,0.1); 
+            color: inherit; 
+            border-color: var(--gold); 
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.3); 
+        }
+        body.light-mode .form-control, body.light-mode .form-select { background: #fff; color: #333; border: 1px solid #ccc; }
+
+        .swap-btn {
+            background: var(--gold);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.4rem;
+            transition: 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px auto;
+        }
+        .swap-btn:hover { transform: rotate(180deg) scale(1.1); background: #b8952d; }
+
+        .result-area {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 15px;
+            border-right: 5px solid var(--gold);
+        }
+        /* تعديل الحافة الملونة حسب الاتجاه */
+        [dir="ltr"] .result-area { border-right: none; border-left: 5px solid var(--gold); }
+
+        #result-text { font-size: 2rem; color: var(--gold); font-weight: bold; word-break: break-all; }
+        .theme-toggle { background: var(--gold); border: none; padding: 5px 12px; border-radius: 5px; font-weight: bold; }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <nav class="navbar navbar-expand-lg fixed-top text-center">
+        <div class="container">
+            <a href="home.html" class="logo">𓂀 Pharaoh</a>
+            
+            <button class="navbar-toggler border-warning" type="button" data-bs-toggle="collapse" data-bs-target="#navRes">
+                <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navRes">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a href="home.html" class="nav-link" id="link-home">Home</a></li>
+                    <li class="nav-item"><a href="flights.html" class="nav-link" id="link-flights">Flights</a></li>
+                    <li class="nav-item"><a href="hotels.html" class="nav-link" id="link-hotels">Hotels</a></li>
+                    <li class="nav-item"><a href="currency.html" class="nav-link" id="link-currency">Currency</a></li>
+                    <li class="nav-item"><a href="contact.html" class="nav-link text-danger" id="link-contact">Contact</a></li>
+                </ul>
+                <div class="d-flex gap-2 justify-content-center">
+                    <select id="lang-select" class="form-select form-select-sm w-auto" onchange="saveAndChangeLang()">
+                        <option value="en">English</option>
+                        <option value="ar">العربية</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                    </select>
+                    <button class="theme-toggle" onclick="saveAndToggleTheme()" id="theme-btn">🌙</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+            <div class="col-12 col-md-10 col-lg-7">
+                <div class="converter-card text-center">
+                    <h1 id="conv-title" class="mb-4">المحول الملكي</h1>
+                    
+                    <div class="text-start mb-4" id="align-box">
+                        <label id="lbl-amount" class="form-label">المبلغ</label>
+                        <input type="number" id="amount" class="form-control" value="1" oninput="convert()">
+                    </div>
+
+                    <div class="row g-3 align-items-end">
+                        <div class="col-12 col-sm-5 text-start" id="align-from">
+                            <label id="lbl-from" class="form-label">من</label>
+                            <select id="from-curr" class="form-select" onchange="convert()">
+                                <option value="USD">USD - Dollar</option>
+                                <option value="EGP" selected>EGP - Pound</option>
+                                <option value="EUR">EUR - Euro</option>
+                                <option value="GBP">GBP - Pound</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 col-sm-2 text-center">
+                            <button class="swap-btn" onclick="swapCurrencies()">⇅</button>
+                        </div>
+
+                        <div class="col-12 col-sm-5 text-start" id="align-to">
+                            <label id="lbl-to" class="form-label">إلى</label>
+                            <select id="to-curr" class="form-select" onchange="convert()">
+                                <option value="USD" selected>USD - Dollar</option>
+                                <option value="EGP">EGP - Pound</option>
+                                <option value="EUR">EUR - Euro</option>
+                                <option value="GBP">GBP - Pound</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="result-area">
+                        <h2 id="result-text">0.00</h2>
+                        <div class="rate-text opacity-75 mt-2" id="rate-info"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const rates = { USD: 1, EGP: 50.50, EUR: 0.92, GBP: 0.79 };
+        
+        const translations = {
+            en: { home:"Home", flights:"Flights", hotels:"Hotels", currency:"Currency", contact:"Contact us", title:"Royal Converter", amount:"Amount", from:"From", to:"To" },
+            ar: { home:"الرئيسية", flights:"الطيران", hotels:"الفنادق", currency:"العملة", contact:"اتصل بنا", title:"المحول الملكي", amount:"المبلغ", from:"من", to:"إلى" },
+            fr: { home:"Accueil", flights:"Vols", hotels:"Hôtels", currency:"Devise", contact:"Contact", title:"Convertisseur Royal", amount:"Montant", from:"De", to:"À" },
+            es: { home:"Inicio", flights:"Vuelos", hotels:"Hoteles", currency:"Moneda", contact:"Contacto", title:"Conversor Real", amount:"Cantidad", from:"De", to:"A" }
+        };
+
+        function applySettings() {
+            const savedTheme = localStorage.getItem('pref-theme') || 'dark';
+            const savedLang = localStorage.getItem('selectedLang') || 'ar';
+            
+            document.body.className = (savedTheme === 'light' ? 'light-mode' : 'dark-mode');
+            document.getElementById('theme-btn').innerText = (savedTheme === 'light' ? "☀️" : "🌙");
+            document.getElementById('lang-select').value = savedLang;
+            
+            updateTexts(savedLang);
+        }
+
+        function saveAndToggleTheme() {
+            const newTheme = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+            localStorage.setItem('pref-theme', newTheme);
+            applySettings();
+        }
+
+        function saveAndChangeLang() {
+            const lang = document.getElementById('lang-select').value;
+            localStorage.setItem('selectedLang', lang);
+            updateTexts(lang);
+        }
+
+        function updateTexts(lang) {
+            const t = translations[lang] || translations['en'];
+            const isAr = (lang === 'ar');
+            document.getElementById('main-html').dir = isAr ? 'rtl' : 'ltr';
+            
+            // ضبط المحاذاة حسب اللغة (يمين للعربي، يسار للباقي)
+            const alignElements = ['align-box', 'align-from', 'align-to'];
+            alignElements.forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('text-start', 'text-end');
+                el.classList.add(isAr ? 'text-end' : 'text-start');
+            });
+
+            document.getElementById('link-home').innerText = t.home;
+            document.getElementById('link-flights').innerText = t.flights;
+            document.getElementById('link-hotels').innerText = t.hotels;
+            document.getElementById('link-currency').innerText = t.currency;
+            document.getElementById('link-contact').innerText = t.contact;
+            document.getElementById('conv-title').innerText = t.title;
+            document.getElementById('lbl-amount').innerText = t.amount;
+            document.getElementById('lbl-from').innerText = t.from;
+            document.getElementById('lbl-to').innerText = t.to;
+            convert();
+        }
+
+        function convert() {
+            const amount = document.getElementById('amount').value;
+            const from = document.getElementById('from-curr').value;
+            const to = document.getElementById('to-curr').value;
+            const resEl = document.getElementById('result-text');
+
+            if (amount === "" || amount <= 0) { 
+                resEl.innerText = "---"; 
+                document.getElementById('rate-info').innerText = "";
+                return; 
+            }
+
+            const result = (amount / rates[from]) * rates[to];
+            resEl.innerText = `${result.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} ${to}`;
+            
+            const baseRate = (1 / rates[from]) * rates[to];
+            document.getElementById('rate-info').innerText = `1 ${from} = ${baseRate.toFixed(4)} ${to}`;
+        }
+
+        function swapCurrencies() {
+            const from = document.getElementById('from-curr').value;
+            const to = document.getElementById('to-curr').value;
+            document.getElementById('from-curr').value = to;
+            document.getElementById('to-curr').value = from;
+            convert();
+        }
+
+        window.onload = applySettings;
+    </script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharaoh Tours - Royal Gate</title>
+    <style>
+        :root {
+            --gold: linear-gradient(45deg, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+            --gold-solid: #D4AF37;
+            --dark-bg: #0f0f0f;
+            --dark-card: #1a1a1a;
+            --light-bg: #fdfcf0;
+            --light-card: #ffffff;
+            --error: #ff4d4d;
+        }
+
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; transition: 0.4s; overflow-x: hidden; }
+        body.dark-mode { background-color: var(--dark-bg); color: #fff; }
+        body.light-mode { background-color: var(--light-bg); color: #333; }
+
+        .container { 
+            width: 90%; max-width: 420px; padding: 40px; border-radius: 20px; 
+            text-align: center; border: 1px solid rgba(212, 175, 55, 0.2); 
+            background: var(--dark-card); position: relative; transition: 0.3s;
+        }
+        body.light-mode .container { background: var(--light-card); box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+
+        .logo { 
+            font-size: 2.5rem; font-weight: 900; background: var(--gold); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            margin-bottom: 25px; cursor: default; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .toggles { position: absolute; top: 15px; left: 15px; right: 15px; display: flex; justify-content: space-between; }
+        .btn-toggle { background: none; border: 1px solid var(--gold-solid); color: var(--gold-solid); padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 0.7rem; transition: 0.3s; }
+        .btn-toggle:hover { background: var(--gold-solid); color: #000; transform: scale(1.05); }
+
+        .form-group { text-align: start; margin-bottom: 12px; }
+        input, select { 
+            width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #444; 
+            background: rgba(255,255,255,0.05); color: inherit; box-sizing: border-box; 
+            transition: 0.3s; font-size: 0.95rem;
+        }
+        
+        body.light-mode input, body.light-mode select { background: #fff; border: 1px solid #ccc; }
+
+        input:hover { border-color: var(--gold-solid); box-shadow: 0 0 10px rgba(212, 175, 55, 0.1); }
+        input:focus { border-color: var(--gold-solid); outline: none; background: rgba(212, 175, 55, 0.05); }
+
+        input.invalid { border-color: var(--error) !important; animation: shake 0.3s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .error-msg { color: var(--error); font-size: 0.75rem; margin-top: 5px; display: none; font-weight: 600; }
+
+        .main-btn { 
+            width: 100%; background: var(--gold-solid); border: none; padding: 16px; 
+            border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 15px; 
+            transition: 0.4s; color: #000; font-size: 1rem;
+        }
+        .main-btn:hover:not(:disabled) { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4); }
+
+        .switch-link { margin-top: 20px; font-size: 0.9rem; }
+        .switch-link span { cursor: pointer; color: var(--gold-solid); text-decoration: underline; font-weight: bold; transition: 0.3s; }
+
+        .hidden { display: none; }
+        .fade-in { animation: fadeIn 0.5s forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #loading { margin-top: 15px; font-weight: bold; color: var(--gold-solid); }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <div class="toggles">
+        <button class="btn-toggle" onclick="toggleLanguage()" id="lang-btn">English</button>
+        <button class="btn-toggle" onclick="toggleTheme()" id="theme-btn">🌙 Mode</button>
+    </div>
+
+    <div class="container fade-in">
+        <div class="logo">Pharaoh Tours</div>
+
+        <form id="signup-form" novalidate>
+            <div class="form-group">
+                <input type="text" id="s-name" placeholder="الاسم الكامل">
+                <span class="error-msg" id="msg-name"></span>
+            </div>
+            <div class="form-group">
+                <input type="email" id="s-email" placeholder="البريد الإلكتروني">
+                <span class="error-msg" id="msg-email"></span>
+            </div>
+            <div class="form-group">
+                <input type="password" id="s-pass" placeholder="كلمة المرور">
+                <span class="error-msg" id="msg-pass"></span>
+            </div>
+            <div class="form-group">
+                <input type="number" id="s-age" placeholder="السن">
+                <span class="error-msg" id="msg-age"></span>
+            </div>
+            <button type="submit" class="main-btn" id="signup-btn">إنشاء حساب ملكي</button>
+            <div class="switch-link">
+                <p id="footer-s">لديك حساب؟ <span onclick="switchForm('login')">سجل دخولك</span></p>
+            </div>
+        </form>
+
+        <form id="login-form" class="hidden" novalidate>
+            <h2 id="txt-welcome">مرحباً بعودتك!</h2>
+            <div class="form-group">
+                <input type="email" id="l-email" placeholder="البريد الإلكتروني">
+                <span class="error-msg" id="msg-l-email"></span>
+            </div>
+            <div class="form-group">
+                <input type="password" id="l-pass" placeholder="كلمة المرور">
+                <span class="error-msg" id="msg-l-pass"></span>
+            </div>
+            <button type="submit" class="main-btn" id="login-btn">دخول</button>
+            <div class="switch-link">
+                <p id="footer-l">ليس لديك حساب؟ <span onclick="switchForm('signup')">اشترك الآن</span></p>
+            </div>
+        </form>
+
+        <div id="loading" class="hidden"></div>
+    </div>
+
+<script>
+const html = document.getElementById('main-html');
+
+// 1. نظام الحفظ والربط
+function applySavedSettings() {
+    const savedTheme = localStorage.getItem('pref-theme') || 'dark';
+    if (savedTheme === 'light') {
+        document.body.classList.replace('dark-mode', 'light-mode');
+        document.getElementById('theme-btn').innerText = "☀️ Mode";
+    }
+
+    const savedLang = localStorage.getItem('selectedLang') || 'ar';
+    if (savedLang === 'en') {
+        html.dir = 'rtl'; 
+        toggleLanguage();
+    }
+}
+
+function toggleTheme(){
+    const body = document.body;
+    body.classList.toggle('dark-mode');
+    body.classList.toggle('light-mode');
+    const isDark = body.classList.contains('dark-mode');
+    document.getElementById('theme-btn').innerText = isDark ? "🌙 Mode" : "☀️ Mode";
+    localStorage.setItem('pref-theme', isDark ? 'dark' : 'light');
+}
+
+function toggleLanguage(){
+    const isAr = html.dir === 'rtl';
+    html.dir = isAr ? 'ltr' : 'rtl';
+    const newLang = isAr ? 'en' : 'ar';
+    localStorage.setItem('selectedLang', newLang);
+    document.getElementById('lang-btn').innerText = isAr ? "العربية" : "English";
+    
+    const t = {
+        ar: { sName: "الاسم الكامل", sEmail: "البريد الإلكتروني", sPass: "كلمة المرور", sAge: "السن", sBtn: "إنشاء حساب ملكي", welcome: "مرحباً بعودتك!", lBtn: "دخول", footS: "لديك حساب؟ <span onclick=\"switchForm('login')\">سجل دخولك</span>", footL: "ليس لديك حساب؟ <span onclick=\"switchForm('signup')\">اشترك الآن</span>" },
+        en: { sName: "Full Name", sEmail: "Email Address", sPass: "Password", sAge: "Age", sBtn: "Create Royal Account", welcome: "Welcome Back!", lBtn: "Login", footS: "Have an account? <span onclick=\"switchForm('login')\">Login</span>", footL: "No account? <span onclick=\"switchForm('signup')\">Sign up now</span>" }
+    };
+    
+    const texts = t[newLang];
+    document.getElementById('s-name').placeholder = texts.sName;
+    document.getElementById('s-email').placeholder = texts.sEmail;
+    document.getElementById('l-email').placeholder = texts.sEmail;
+    document.getElementById('s-pass').placeholder = texts.sPass;
+    document.getElementById('l-pass').placeholder = texts.sPass;
+    document.getElementById('s-age').placeholder = texts.sAge;
+    document.getElementById('signup-btn').innerText = texts.sBtn;
+    document.getElementById('txt-welcome').innerText = texts.welcome;
+    document.getElementById('login-btn').innerText = texts.lBtn;
+    document.getElementById('footer-s').innerHTML = texts.footS;
+    document.getElementById('footer-l').innerHTML = texts.footL;
+    resetErrors();
+}
+
+// 2. إدارة النماذج
+function switchForm(target) {
+    resetErrors();
+    const signup = document.getElementById('signup-form');
+    const login = document.getElementById('login-form');
+    if (target === 'login') {
+        signup.classList.add('hidden');
+        login.classList.remove('hidden');
+    } else {
+        login.classList.add('hidden');
+        signup.classList.remove('hidden');
+    }
+}
+
+function resetErrors() {
+    document.querySelectorAll('.error-msg').forEach(m => m.style.display = 'none');
+    document.querySelectorAll('input').forEach(i => i.classList.remove('invalid'));
+    document.getElementById('loading').classList.add('hidden');
+}
+
+function showErr(input, span, msg) {
+    input.classList.add('invalid');
+    span.innerText = msg;
+    span.style.display = 'block';
+}
+
+function redirectToHome() {
+    const isAr = html.dir === 'rtl';
+    const loading = document.getElementById('loading');
+    loading.innerText = isAr ? "جاري فتح الأبواب الملكية..." : "Opening Royal Gates...";
+    loading.classList.remove('hidden');
+    setTimeout(() => { window.location.href = "home.html"; }, 1500);
+}
+
+// 3. منطق الاشتراك - مع شرط السن أكبر من 18
+document.getElementById('signup-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    resetErrors();
+    const isAr = html.dir === 'rtl';
+
+    const name = document.getElementById('s-name').value.trim();
+    const email = document.getElementById('s-email').value.trim();
+    const pass = document.getElementById('s-pass').value.trim();
+    const age = parseInt(document.getElementById('s-age').value);
+
+    if(!name) { showErr(document.getElementById('s-name'), document.getElementById('msg-name'), isAr ? "الاسم مطلوب" : "Name required"); return; }
+    if(!email.includes('@')) { showErr(document.getElementById('s-email'), document.getElementById('msg-email'), isAr ? "بريد غير صالح" : "Invalid email"); return; }
+    if(pass.length < 6) { showErr(document.getElementById('s-pass'), document.getElementById('msg-pass'), isAr ? "الباسورد ضعيف" : "Password too weak"); return; }
+    
+    // شرط السن
+    if(isNaN(age) || age < 18) { 
+        showErr(document.getElementById('s-age'), document.getElementById('msg-age'), isAr ? "يجب أن يكون السن 18 فما فوق" : "Age must be 18+"); 
+        return; 
+    }
+
+    const userData = { name: name, email: email, password: pass, age: age };
+    localStorage.setItem('user', JSON.stringify(userData));
+    redirectToHome();
+});
+
+// 4. منطق تسجيل الدخول - استبدال alert بنص داخلي
+document.getElementById('login-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    resetErrors();
+    const isAr = html.dir === 'rtl';
+    
+    const emailInput = document.getElementById('l-email').value.trim();
+    const passInput = document.getElementById('l-pass').value.trim();
+    const storedUser = JSON.parse(localStorage.getItem('user'));
+
+    if (storedUser && emailInput === storedUser.email && passInput === storedUser.password) {
+        redirectToHome();
+    } else {
+        // إظهار الخطأ تحت حقل الإيميل بدلاً من الـ Alert
+        const errorMsg = isAr ? "بيانات الدخول غير صحيحة!" : "Invalid login credentials!";
+        showErr(document.getElementById('l-email'), document.getElementById('msg-l-email'), errorMsg);
+        document.getElementById('l-pass').classList.add('invalid'); // تلوين حقل الباسورد أيضاً بالأحمر
+    }
+});
+
+window.onload = applySavedSettings;
+</script>
+</body>
+</html>

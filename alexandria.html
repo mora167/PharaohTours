@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html" class="dark-mode">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alexandria - Pharaoh Tours</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --bg-color: #0a0a0a;
+            --card-bg: #161616;
+            --text-color: #ffffff;
+            --desc-color: #ccc;
+            --nav-bg: rgba(0,0,0,0.9);
+        }
+
+        .light-mode {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #1a1a1a;
+            --desc-color: #444;
+            --nav-bg: rgba(255,255,255,0.9);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: 0.3s;
+        }
+
+        /* Navbar */
+        .nav-bar {
+            position: fixed; top: 0; width: 100%; height: 70px;
+            background: var(--nav-bg); backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%; z-index: 2000; box-sizing: border-box;
+            border-bottom: 1px solid var(--gold);
+        }
+
+        .nav-controls { display: flex; gap: 15px; align-items: center; }
+        select, .mode-toggle {
+            background: var(--card-bg); color: var(--gold);
+            border: 1px solid var(--gold); padding: 8px 12px;
+            border-radius: 8px; cursor: pointer; font-weight: bold; outline: none;
+        }
+
+        .back-btn {
+            background: var(--gold); color: #000;
+            text-decoration: none; padding: 10px 20px;
+            border-radius: 8px; font-weight: bold; transition: 0.3s;
+        }
+        .back-btn:hover { background: #fff; transform: translateY(-2px); }
+
+        /* Hero Section */
+        .hero-section {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            margin-top: 70px;
+            overflow: hidden;
+        }
+
+        .hero-section img.hero-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 2;
+        }
+
+        .hero-overlay h1 {
+            color: var(--gold);
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            text-shadow: 2px 4px 15px rgba(0,0,0,0.8);
+            text-align: center;
+            margin: 0;
+            padding: 0 20px;
+        }
+
+        /* Container */
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            overflow: hidden;
+            border: 1px solid rgba(212,175,55,0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .card img {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            display: block;
+            object-fit: cover;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .card-body { padding: 30px; text-align: center; }
+        .card-body h3 { color: var(--gold); font-size: 1.8rem; margin: 0 0 15px 0; }
+        .card-body p { font-size: 1.1rem; color: var(--desc-color); line-height: 1.8; margin: 0; }
+
+        /* Booking Button Area */
+        .booking-container {
+            text-align: center;
+            margin: 50px 0 80px 0;
+        }
+
+        .book-now-btn {
+            background: linear-gradient(45deg, var(--gold), #b38f2d);
+            color: #000;
+            text-decoration: none;
+            padding: 18px 45px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            border-radius: 50px;
+            transition: 0.4s;
+            display: inline-block;
+            box-shadow: 0 5px 20px rgba(212,175,55,0.3);
+            border: 2px solid transparent;
+        }
+
+        .book-now-btn:hover {
+            background: transparent;
+            color: var(--gold);
+            border-color: var(--gold);
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(212,175,55,0.5);
+        }
+
+        @media (max-width: 768px) {
+            .hero-section { height: 300px; }
+            .book-now-btn { padding: 15px 35px; font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <nav class="nav-bar">
+        <div class="nav-controls">
+            <select id="langPicker" onchange="changeLanguage()">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+            </select>
+            <button class="mode-toggle" id="theme-btn" onclick="toggleTheme()">🌙</button>
+        </div>
+        <a href="home.html" class="back-btn" id="nav-back">الرجوع للرئيسية</a>
+    </nav>
+
+    <header class="hero-section">
+        <img src="./image/اسكندريه.png" alt="Alexandria Skyline" class="hero-bg">
+        <div class="hero-overlay">
+            <h1 id="hero-text">عروس البحر المتوسط</h1>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="content-grid"></div>
+
+        <div class="booking-container">
+            <a href="flights.html" class="book-now-btn" id="book-btn">حجز التذاكر الآن</a>
+        </div>
+    </main>
+
+    <script>
+        const content = {
+            ar: {
+                hero: "عروس البحر المتوسط", back: "الرجوع للرئيسية", book: "حجز التذاكر الآن",
+                landmarks: [
+                    { name: "قلعة قايتباي", desc: "بُنيت في موقع فنار الإسكندرية القديم، وتعد من أهم القلاع على ساحل البحر المتوسط.",  img: "image/قلعه .png" },
+                    { name: "مكتبة الإسكندرية", desc: "صرح ثقافي عالمي يحيي ذكرى مكتبة الإسكندرية القديمة، وتضم ملايين الكتب.", img: "image/مكتبه.png" },
+                    { name: "قصر المنتزه", desc: "مجموعة من القصور والحدائق الملكية الساحرة المطلة مباشرة على البحر.",img: "image/قصر.png"  }
+                ]
+            },
+            en: {
+                hero: "Pearl of the Mediterranean", back: "Back Home", book: "Book Tickets Now",
+                landmarks: [
+                    { name: "Citadel of Qaitbay", desc: "A 15th-century defensive fortress located on the Mediterranean coast.",  img: "image/قلعه .png" },
+                    { name: "Bibliotheca Alexandrina", desc: "A major library and cultural center, commemorating the ancient Library of Alexandria.", img: "image/مكتبه.png" },
+                    { name: "Montaza Palace", desc: "Beautiful royal gardens and palaces overlooking the Mediterranean sea.",img: "image/قصر.png"  }
+                ]
+            },
+            fr: {
+                hero: "La Perle de la Méditerranée", back: "Accueil", book: "Réserver des billets",
+                landmarks: [
+                    { name: "Citadelle de Qaitbay", desc: "Forteresse défensive du XVe siècle située sur la côte méditerranéenne.",  img: "image/قلعه .png" },
+                    { name: "Bibliotheca Alexandrina", desc: "Un centre culturel majeur commémorant l'ancienne bibliothèque.", img: "image/مكتبه.png" },
+                    { name: "Palais d'El Montaza", desc: "Jardins royaux et palais magnifiques surplombant la mer.",img: "image/قصر.png"  }
+                ]
+            },
+            es: {
+                hero: "La Perla del Mediterráneo", back: "Inicio", book: "Reservar Entradas",
+                landmarks: [
+                    { name: "Ciudadela de Qaitbay", desc: "Una fortaleza defensiva del siglo XV situada en la costa mediterránea.",  img: "image/قلعه .png" },
+                    { name: "Bibliotheca Alexandrina", desc: "Un importante centro cultural que conmemora la antigua biblioteca.", img: "image/مكتبه.png" },
+                    { name: "Palacio de Montaza", desc: "Hermosos jardines reales y palacios con vistas al mar Mediterráneo.",img: "image/قصر.png"  }
+                ]
+            }
+        };
+
+        // --- وظائف الربط الموحدة ---
+
+        function applyTheme(theme) {
+            const html = document.getElementById('main-html');
+            const btn = document.getElementById('theme-btn');
+            
+            if (theme === 'light-mode' || theme === 'light') {
+                html.classList.remove('dark-mode');
+                html.classList.add('light-mode');
+                if(btn) btn.innerText = "☀️";
+                localStorage.setItem('theme', 'light-mode');
+                localStorage.setItem('pref-theme', 'light');
+            } else {
+                html.classList.remove('light-mode');
+                html.classList.add('dark-mode');
+                if(btn) btn.innerText = "🌙";
+                localStorage.setItem('theme', 'dark-mode');
+                localStorage.setItem('pref-theme', 'dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isLight = document.getElementById('main-html').classList.contains('light-mode');
+            applyTheme(isLight ? 'dark-mode' : 'light-mode');
+        }
+
+        function changeLanguage() {
+            const lang = document.getElementById('langPicker').value;
+            localStorage.setItem('selectedLang', lang);
+            renderPage(lang);
+        }
+
+        function renderPage(lang) {
+            const data = content[lang] || content['en'];
+            document.getElementById('hero-text').innerText = data.hero;
+            document.getElementById('nav-back').innerText = data.back;
+            document.getElementById('book-btn').innerText = data.book;
+            document.getElementById('main-html').dir = (lang === 'ar') ? 'rtl' : 'ltr';
+
+            const grid = document.getElementById('content-grid');
+            grid.innerHTML = data.landmarks.map(item => `
+                <section class="card">
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="card-body">
+                        <h3>${item.name}</h3>
+                        <p>${item.desc}</p>
+                    </div>
+                </section>
+            `).join('');
+        }
+
+        // عند التحميل: استرجاع كل الإعدادات المحفوظة من الذاكرة
+        window.addEventListener('DOMContentLoaded', () => {
+            // 1. استرجاع الثيم (دعم كل المفاتيح المستخدمة في صفحاتك)
+            const savedTheme = localStorage.getItem('theme') || 
+                               (localStorage.getItem('pref-theme') === 'light' ? 'light-mode' : 'dark-mode');
+            applyTheme(savedTheme);
+
+            // 2. استرجاع اللغة
+            const savedLang = localStorage.getItem('selectedLang') || 'ar';
+            if(document.getElementById('langPicker')) {
+                document.getElementById('langPicker').value = savedLang;
+            }
+            renderPage(savedLang);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharaoh Tours - Flights</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark-bg: #0f0f0f;
+            --light-bg: #fdfcf0;
+            --card-bg-dark: #1b1b1b;
+        }
+
+        body { transition: 0.4s; font-family: 'Segoe UI', sans-serif; padding-top: 70px; }
+        body.dark-mode { background-color: var(--dark-bg); color: #fff; }
+        body.light-mode { background-color: var(--light-bg); color: #333; }
+
+        /* Navbar Styling */
+        .navbar {
+            border-bottom: 2px solid var(--gold);
+            background: rgba(0,0,0,0.95) !important;
+        }
+        body.light-mode .navbar { background: rgba(255,255,255,0.95) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .logo { font-size: 1.5rem; font-weight: 900; color: var(--gold) !important; text-decoration: none; }
+        .nav-link { color: inherit !important; font-weight: 600; transition: 0.3s; }
+        .nav-link:hover { color: var(--gold) !important; }
+
+        /* Hero Section */
+        .flight-hero { 
+            padding: 60px 0;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1436491865332-7a61a109c0f3?q=80&w=2000');
+            background-size: cover; background-position: center;
+            min-height: 400px;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+
+        .search-container {
+            background: var(--card-bg-dark);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid var(--gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        body.light-mode .search-container { background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+
+        .form-label { color: var(--gold); font-weight: bold; }
+        .form-control, .form-select {
+            background: rgba(255,255,255,0.05); border: 1px solid #444; color: inherit;
+        }
+        body.light-mode .form-control, body.light-mode .form-select { background: #f9f9f9; border-color: #ddd; color: #333; }
+        
+        .search-btn { background: var(--gold); border: none; padding: 12px; font-weight: bold; width: 100%; border-radius: 8px; }
+
+        /* Results & Cards */
+        .flight-card {
+            background: var(--card-bg-dark); border: 1px solid rgba(212,175,55,0.3);
+            padding: 20px; border-radius: 15px; margin-bottom: 15px;
+            transition: 0.3s;
+        }
+        body.light-mode .flight-card { background: #fff; }
+
+        /* Ticket Display - Mobile Optimized */
+        .ticket {
+            background: #fff; color: #000; border-radius: 15px; overflow: hidden;
+            border: 2px solid var(--gold); box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            direction: ltr; /* Keeping ticket layout LTR for standard air tickets */
+        }
+        .ticket-main { padding: 20px; border-bottom: 2px dashed #ccc; }
+        .ticket-stub { padding: 20px; background: #f4f4f4; text-align: center; }
+        .qr-code { width: 80px; height: 80px; background: #222; margin: 10px auto; }
+
+        @media (min-width: 768px) {
+            .ticket { display: flex; }
+            .ticket-main { border-bottom: none; border-right: 2px dashed #ccc; flex: 3; }
+            .ticket-stub { flex: 1; }
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #ticket-display, #ticket-display * { visibility: visible; }
+            #ticket-display { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a href="home.html" class="logo" id="nav-logo">𓂀 Pharaoh Tours</a>
+            <button class="navbar-toggler border-warning" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto text-center">
+                    <li class="nav-item"><a href="home.html" class="nav-link" id="link-home">Home</a></li>
+                    <li class="nav-item"><a href="flights.html" class="nav-link" id="link-flights" style="color:var(--gold) !important">Flights</a></li>
+                    <li class="nav-item"><a href="hotels.html" class="nav-link" id="link-hotels">Hotels</a></li>
+                    <li class="nav-item"><a href="currency.html" class="nav-link" id="link-currency">Currency</a></li>
+                    <li class="nav-item"><a href="contact.html" class="nav-link text-danger" id="link-contact">Contact Us</a></li>
+                </ul>
+                <div class="d-flex gap-2 justify-content-center mt-3 mt-lg-0">
+                    <select id="currency-select" class="form-select form-select-sm w-auto" onchange="updateCurrency()">
+                        <option value="USD">USD ($)</option>
+                        <option value="EGP">EGP (ج.م)</option>
+                        <option value="SAR">SAR (ر.س)</option>
+                        <option value="EUR">EUR (€)</option>
+                    </select>
+                    <select id="lang-select" class="form-select form-select-sm w-auto" onchange="saveAndChangeLang()">
+                        <option value="en">English</option>
+                        <option value="ar">العربية</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                    </select>
+                    <button class="btn btn-warning btn-sm" onclick="saveAndToggleTheme()" id="theme-btn">🌙</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="flight-hero">
+        <div class="container text-center">
+            <h1 id="hero-title" class="mb-4 text-white">Book Your Royal Flight</h1>
+            <div class="search-container text-start" id="align-container">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label id="lbl-from" class="form-label">From (Airport)</label>
+                        <input type="text" id="from-city" class="form-control" placeholder="e.g. Cairo">
+                    </div>
+                    <div class="col-md-6">
+                        <label id="lbl-to" class="form-label">To (Destination)</label>
+                        <input type="text" id="to-city" class="form-control" placeholder="e.g. London">
+                    </div>
+                    <div class="col-md-6">
+                        <label id="lbl-date" class="form-label">Travel Date</label>
+                        <input type="date" id="flight-date" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label id="lbl-class" class="form-label">Class</label>
+                        <select id="flight-class" class="form-select">
+                            <option value="First Class / الدرجة الأولى" id="opt-first">First Class 👑</option>
+                            <option value="Business / رجال الأعمال" id="opt-bus">Business</option>
+                            <option value="Economy / السياحية" id="opt-eco">Economy</option>
+                        </select>
+                    </div>
+                    <div class="col-12 text-center">
+                        <div id="error-msg" class="text-danger fw-bold mb-2" style="display:none;"></div>
+                        <button class="search-btn" onclick="generateFlights()" id="btn-search">Search Flights</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="results" class="container my-5" style="display:none;">
+        <h2 id="res-title" class="text-center mb-4" style="color:var(--gold)">Available Flights</h2>
+        <div id="flights-list" class="row justify-content-center"></div>
+    </div>
+
+    <div id="ticket-display" class="container my-5" style="display:none;">
+        <div class="ticket mx-auto" style="max-width: 800px;">
+            <div class="ticket-main">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                    <h5 id="ticket-header" class="m-0 text-warning">BOARDING PASS</h5>
+                    <span class="fw-bold">PHARAOH AIR 𓂀</span>
+                </div>
+                <div class="row g-3 text-dark">
+                    <div class="col-6 col-md-4"><small class="text-muted d-block" id="t-lbl-pass">Passenger</small><b class="small">Royal Guest</b></div>
+                    <div class="col-6 col-md-4"><small class="text-muted d-block" id="t-lbl-flight">Flight</small><b>PH-2026</b></div>
+                    <div class="col-6 col-md-4"><small class="text-muted d-block" id="t-lbl-class">Class</small><b id="t-class" class="small">---</b></div>
+                    <div class="col-6 col-md-4"><small class="text-muted d-block" id="t-lbl-from">From</small><b id="t-from">---</b></div>
+                    <div class="col-6 col-md-4"><small class="text-muted d-block" id="t-lbl-to">To</small><b id="t-to">---</b></div>
+                    <div class="col-6 col-md-4"><small class="text-muted d-block" id="t-lbl-date">Date</small><b id="t-date">---</b></div>
+                </div>
+            </div>
+            <div class="ticket-stub d-flex flex-column justify-content-center text-dark">
+                <div><small class="text-muted" id="t-lbl-gate">Gate</small><h4 class="m-0">A-07</h4></div>
+                <div class="my-2"><small class="text-muted" id="t-lbl-seat">Seat</small><h4 class="m-0">01A</h4></div>
+                <div class="qr-code"></div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <button class="btn btn-outline-warning" onclick="window.print()" id="btn-download">Download Ticket (PDF)</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const translations = {
+            en: {
+                logo: "𓂀 Pharaoh Tours", home: "Home", flights: "Flights", hotels: "Hotels", currency: "Currency", contact: "Contact Us",
+                title: "Book Your Royal Flight", from: "From (Airport)", to: "To (Destination)", date: "Travel Date",
+                class: "Class", search: "Search Flights", results: "Available Flights", select: "Select",
+                first: "First Class 👑", business: "Business", economy: "Economy", download: "Download Ticket (PDF)",
+                err: "Please fill all fields!", pFrom: "e.g. Cairo", pTo: "e.g. London"
+            },
+            ar: {
+                logo: "𓂀 جولات فرعون", home: "الرئيسية", flights: "الطيران", hotels: "الفنادق", currency: "العملة", contact: "اتصل بنا",
+                title: "احجز رحلتك الملكية", from: "من (المطار)", to: "إلى (الوجهة)", date: "تاريخ السفر",
+                class: "الدرجة", search: "البحث عن رحلات", results: "الرحلات المتاحة", select: "اختر",
+                first: "الدرجة الأولى 👑", business: "رجال الأعمال", economy: "الاقتصادية", download: "تحميل التذكرة (PDF)",
+                err: "يرجى ملء جميع الحقول!", pFrom: "مثلاً: القاهرة", pTo: "مثلاً: لندن"
+            },
+            fr: {
+                logo: "𓂀 Pharaoh Tours", home: "Accueil", flights: "Vols", hotels: "Hôtels", currency: "Devise", contact: "Contact",
+                title: "Réservez Votre Vol Royal", from: "De (Aéroport)", to: "À (Destination)", date: "Date",
+                class: "Classe", search: "Chercher", results: "Vols Disponibles", select: "Choisir",
+                first: "Première 👑", business: "Affaires", economy: "Éco", download: "Télécharger (PDF)",
+                err: "Remplissez tous les champs!", pFrom: "ex: Paris", pTo: "ex: Dubai"
+            },
+            es: {
+                logo: "𓂀 Pharaoh Tours", home: "Inicio", flights: "Vuelos", hotels: "Hoteles", currency: "Moneda", contact: "Contacto",
+                title: "Reserva Tu Vuelo Real", from: "Desde (Aeropuerto)", to: "A (Destino)", date: "Fecha",
+                class: "Clase", search: "Buscar", results: "Vuelos Disponibles", select: "Seleccionar",
+                first: "Primera 👑", business: "Negocios", economy: "Económica", download: "Descargar (PDF)",
+                err: "¡Llene todos los campos!", pFrom: "ej: Madrid", pTo: "ej: Cairo"
+            }
+        };
+
+        const baseFlights = [
+            { airline: "EgyptAir", time: "10:00 AM", price: 450, icon: "✈️" },
+            { airline: "Nile Air", time: "02:30 PM", price: 320, icon: "🏛️" },
+            { airline: "Air Cairo", time: "05:00 PM", price: 280, icon: "🌅" }
+        ];
+
+        const currencyRates = { USD: 1, EGP: 50.5, SAR: 3.75, EUR: 0.92 };
+        const currencySymbols = { USD: "$", EGP: "EGP", SAR: "SAR", EUR: "€" };
+
+        function applySettings() {
+            const savedTheme = localStorage.getItem('pref-theme') || 'dark';
+            const savedLang = localStorage.getItem('selectedLang') || 'ar';
+            document.body.className = (savedTheme === 'light' ? 'light-mode' : 'dark-mode');
+            document.getElementById('theme-btn').innerText = (savedTheme === 'light' ? "☀️" : "🌙");
+            document.getElementById('lang-select').value = savedLang;
+            updateTexts(savedLang);
+        }
+
+        function saveAndToggleTheme() {
+            const newTheme = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+            localStorage.setItem('pref-theme', newTheme);
+            applySettings();
+        }
+
+        function saveAndChangeLang() {
+            const lang = document.getElementById('lang-select').value;
+            localStorage.setItem('selectedLang', lang);
+            updateTexts(lang);
+        }
+
+        function updateTexts(lang) {
+            const t = translations[lang];
+            const isAr = (lang === 'ar');
+            document.getElementById('main-html').dir = isAr ? 'rtl' : 'ltr';
+            
+            // Align container text based on language
+            document.getElementById('align-container').className = `search-container ${isAr ? 'text-end' : 'text-start'}`;
+
+            document.getElementById('nav-logo').innerText = t.logo;
+            document.getElementById('link-home').innerText = t.home;
+            document.getElementById('link-flights').innerText = t.flights;
+            document.getElementById('link-hotels').innerText = t.hotels;
+            document.getElementById('link-currency').innerText = t.currency;
+            document.getElementById('link-contact').innerText = t.contact;
+            document.getElementById('hero-title').innerText = t.title;
+            document.getElementById('lbl-from').innerText = t.from;
+            document.getElementById('from-city').placeholder = t.pFrom;
+            document.getElementById('lbl-to').innerText = t.to;
+            document.getElementById('to-city').placeholder = t.pTo;
+            document.getElementById('lbl-date').innerText = t.date;
+            document.getElementById('lbl-class').innerText = t.class;
+            document.getElementById('btn-search').innerText = t.search;
+            document.getElementById('res-title').innerText = t.results;
+            document.getElementById('opt-first').innerText = t.first;
+            document.getElementById('opt-bus').innerText = t.business;
+            document.getElementById('opt-eco').innerText = t.economy;
+            document.getElementById('btn-download').innerText = t.download;
+        }
+
+        function generateFlights() {
+            const from = document.getElementById('from-city').value;
+            const to = document.getElementById('to-city').value;
+            const date = document.getElementById('flight-date').value;
+            const fClass = document.getElementById('flight-class').value;
+            const lang = document.getElementById('lang-select').value;
+
+            if(!from || !to || !date) {
+                const err = document.getElementById('error-msg');
+                err.innerText = translations[lang].err;
+                err.style.display = 'block';
+                return;
+            }
+            document.getElementById('error-msg').style.display = 'none';
+
+            let multiplier = fClass.includes("First") ? 2.5 : (fClass.includes("Business") ? 1.6 : 1.0);
+            const list = document.getElementById('flights-list');
+            list.innerHTML = "";
+            const curr = document.getElementById('currency-select').value;
+
+            baseFlights.forEach(f => {
+                const price = (f.price * multiplier * currencyRates[curr]).toFixed(0);
+                list.innerHTML += `
+                    <div class="col-12 col-lg-8">
+                        <div class="flight-card d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fs-3">${f.icon}</span>
+                                <b class="d-block">${f.airline}</b>
+                                <small>${from} ➔ ${to}</small><br>
+                                <small>${f.time}</small>
+                            </div>
+                            <div class="text-center">
+                                <h4 class="text-warning mb-2">${price} ${currencySymbols[curr]}</h4>
+                                <button class="btn btn-sm btn-warning fw-bold" onclick="showTicket()">${translations[lang].select}</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('ticket-display').style.display = 'none';
+        }
+
+        function showTicket() {
+            document.getElementById('t-from').innerText = document.getElementById('from-city').value.toUpperCase();
+            document.getElementById('t-to').innerText = document.getElementById('to-city').value.toUpperCase();
+            document.getElementById('t-date').innerText = document.getElementById('flight-date').value;
+            document.getElementById('t-class').innerText = document.getElementById('flight-class').value;
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('ticket-display').style.display = 'block';
+            window.scrollTo(0, document.getElementById('ticket-display').offsetTop - 100);
+        }
+
+        function updateCurrency() { if(document.getElementById('results').style.display === 'block') generateFlights(); }
+        window.onload = applySettings;
+    </script>
+</body>
+</html>

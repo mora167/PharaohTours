@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html" class="dark-mode">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cairo - Pharaoh Tours</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --bg-color: #0a0a0a;
+            --card-bg: #161616;
+            --text-color: #ffffff;
+            --desc-color: #ccc;
+            --nav-bg: rgba(0,0,0,0.9);
+        }
+
+        .light-mode {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #1a1a1a;
+            --desc-color: #444;
+            --nav-bg: rgba(255,255,255,0.9);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: 0.3s;
+        }
+
+        /* Navbar */
+        .nav-bar {
+            position: fixed; top: 0; width: 100%; height: 70px;
+            background: var(--nav-bg); backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%; z-index: 2000; box-sizing: border-box;
+            border-bottom: 1px solid var(--gold);
+        }
+
+        .nav-controls { display: flex; gap: 15px; align-items: center; }
+        select, .mode-toggle {
+            background: var(--card-bg); color: var(--gold);
+            border: 1px solid var(--gold); padding: 8px 12px;
+            border-radius: 8px; cursor: pointer; font-weight: bold; outline: none;
+        }
+
+        .back-btn {
+            background: var(--gold); color: #000;
+            text-decoration: none; padding: 10px 20px;
+            border-radius: 8px; font-weight: bold; transition: 0.3s;
+        }
+
+        /* Hero Image */
+        .hero-section {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin-top: 70px;
+            overflow: hidden;
+        }
+
+        .hero-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .hero-overlay h1 {
+            color: var(--gold);
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            text-shadow: 2px 4px 10px #000;
+        }
+
+        /* Landmarks Container */
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            overflow: hidden;
+            border: 1px solid rgba(212,175,55,0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .card img {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            display: block;
+            object-fit: cover;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .card-body { padding: 30px; text-align: center; }
+        .card-body h3 { color: var(--gold); font-size: 1.8rem; margin: 0 0 15px 0; }
+        .card-body p { font-size: 1.1rem; color: var(--desc-color); line-height: 1.8; margin: 0; }
+
+        /* Booking Button Section */
+        .booking-section {
+            text-align: center;
+            margin: 50px 0 80px 0;
+        }
+
+        .btn-book {
+            background: linear-gradient(45deg, var(--gold), #b38f2d);
+            color: #000;
+            text-decoration: none;
+            padding: 18px 45px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            border-radius: 50px;
+            transition: 0.4s;
+            display: inline-block;
+            box-shadow: 0 5px 20px rgba(212,175,55,0.4);
+            border: 2px solid transparent;
+        }
+
+        .btn-book:hover {
+            background: transparent;
+            color: var(--gold);
+            border-color: var(--gold);
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(212,175,55,0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-bar">
+        <div class="nav-controls">
+            <select id="langPicker" onchange="changeLanguage()">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+            </select>
+            <button class="mode-toggle" id="theme-btn" onclick="toggleTheme()">🌙</button>
+        </div>
+        <a href="home.html" class="back-btn" id="nav-back">الرجوع للرئيسية</a>
+    </nav>
+
+    <header class="hero-section">
+        <img src="https://images.unsplash.com/photo-1572252009286-268acec5ca0a?q=80&w=2000" alt="Cairo View">
+        <div class="hero-overlay">
+            <h1 id="hero-text">القاهرة الساحرة</h1>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="content-grid"></div>
+        
+        <div class="booking-section">
+            <a href="flights.html" class="btn-book" id="book-btn">حجز التذاكر الآن</a>
+        </div>
+    </main>
+
+    <script>
+        const content = {
+            ar: {
+                hero: "القاهرة الساحرة", back: "الرجوع للرئيسية", book: "حجز التذاكر الآن",
+                landmarks: [
+                    { name: "أهرامات الجيزة", desc: "أعظم إنجاز هندسي في التاريخ القديم.", img: "image/الاهرام.png" },
+                    { name: "المتحف المصري الكبير", desc: "أكبر متحف في العالم مخصص لحضارة واحدة.", img: "image/المتحف.png" },
+                    { name: "خان الخليلي", desc: "روح القاهرة القديمة وأعرق أسواقها.", img: "image/Screenshot 2026-02-28 231320.png" }
+                ]
+            },
+            en: {
+                hero: "Majestic Cairo", back: "Back Home", book: "Book Tickets Now",
+                landmarks: [
+                    { name: "Giza Pyramids", desc: "The greatest engineering feat in ancient history.", img: "image/الاهرام.png" },
+                    { name: "Grand Egyptian Museum", desc: "The world's largest museum for one civilization.", img: "image/المتحف.png"  },
+                    { name: "Khan el-Khalili", desc: "The soul of old Cairo and its oldest bazaar.", img: "image/Screenshot 2026-02-28 231320.png" }
+                ]
+            },
+            fr: {
+                hero: "Le Caire Majestueux", back: "Accueil", book: "Réserver des billets",
+                landmarks: [
+                    { name: "Pyramides de Gizeh", desc: "Le plus grand exploit technique de l'histoire ancienne.", img: "image/الاهرام.png"},
+                    { name: "Le Grand Musée Égyptien", desc: "Le plus grand musée au monde pour une seule civilisation.", img: "image/المتحف.png"  },
+                    { name: "Khan el-Khalili", desc: "L'âme du vieux Caire et son plus vieux bazar.", img: "image/Screenshot 2026-02-28 231320.png" }
+                ]
+            },
+            es: {
+                hero: "El Cairo Majestuoso", back: "Inicio", book: "Reservar Entradas",
+                landmarks: [
+                    { name: "Pirámides de Giza", desc: "La mayor hazaña de ingeniería de la historia antigua.", img: "image/الاهرام.png" },
+                    { name: "Gran Museo Egipcio", desc: "El museo más grande del mundo para una sola civilización.", img: "image/المتحف.png"  },
+                    { name: "Jan el-Jalili", desc: "El alma del viejo Cairo y su bazar más antiguo.", img: "image/Screenshot 2026-02-28 231320.png" }
+                ]
+            }
+        };
+
+        // وظيفة تطبيق الثيم الموحدة
+        function applyTheme(theme) {
+            const html = document.getElementById('main-html');
+            const btn = document.getElementById('theme-btn');
+            
+            if (theme === 'light') {
+                html.classList.remove('dark-mode');
+                html.classList.add('light-mode');
+                if(btn) btn.innerText = "☀️";
+                localStorage.setItem('pref-theme', 'light');
+                localStorage.setItem('theme', 'light-mode'); // للتوافق مع بعض الصفحات الأخرى
+            } else {
+                html.classList.remove('light-mode');
+                html.classList.add('dark-mode');
+                if(btn) btn.innerText = "🌙";
+                localStorage.setItem('pref-theme', 'dark');
+                localStorage.setItem('theme', 'dark-mode');
+            }
+        }
+
+        function toggleTheme() {
+            const isLight = document.getElementById('main-html').classList.contains('light-mode');
+            applyTheme(isLight ? 'dark' : 'light');
+        }
+
+        function changeLanguage() {
+            const lang = document.getElementById('langPicker').value;
+            localStorage.setItem('selectedLang', lang);
+            renderPage(lang);
+        }
+
+        function renderPage(lang) {
+            const data = content[lang] || content['en'];
+            document.getElementById('hero-text').innerText = data.hero;
+            document.getElementById('nav-back').innerText = data.back;
+            document.getElementById('book-btn').innerText = data.book;
+            document.getElementById('main-html').dir = (lang === 'ar') ? 'rtl' : 'ltr';
+
+            const grid = document.getElementById('content-grid');
+            grid.innerHTML = data.landmarks.map(item => `
+                <section class="card">
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="card-body">
+                        <h3>${item.name}</h3>
+                        <p>${item.desc}</p>
+                    </div>
+                </section>
+            `).join('');
+        }
+
+        // تشغيل الإعدادات عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            // استرجاع الثيم المفضل (دعم أكثر من مفتاح للتوافق)
+            const savedTheme = localStorage.getItem('pref-theme') || 
+                               (localStorage.getItem('theme') === 'light-mode' ? 'light' : 'dark');
+            applyTheme(savedTheme);
+
+            // استرجاع اللغة المفضلة
+            const savedLang = localStorage.getItem('selectedLang') || 'ar';
+            if(document.getElementById('langPicker')) {
+                document.getElementById('langPicker').value = savedLang;
+            }
+            renderPage(savedLang);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharaoh Tours - Contact Us</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark-bg: #0f0f0f;
+            --light-bg: #fdfcf0;
+            --card-bg: #1b1b1b;
+        }
+
+        body { transition: 0.4s; font-family: 'Segoe UI', sans-serif; padding-top: 80px; overflow-x: hidden; }
+        body.dark-mode { background-color: var(--dark-bg); color: #fff; }
+        body.light-mode { background-color: var(--light-bg); color: #333; }
+
+        /* Navbar */
+        .navbar {
+            border-bottom: 2px solid var(--gold);
+            background: rgba(0,0,0,0.95) !important;
+            transition: 0.4s;
+        }
+        body.light-mode .navbar { background: rgba(255,255,255,0.95) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+
+        .logo { font-size: 1.5rem; font-weight: 900; color: var(--gold) !important; text-decoration: none; }
+        .nav-link { color: inherit !important; font-weight: 600; padding: 10px 15px !important; }
+        .nav-link:hover { color: var(--gold) !important; }
+        #link-contact { color: #ff4d4d !important; border: 1px solid #ff4d4d; border-radius: 5px; margin: 0 5px; }
+
+        /* Responsive Cards */
+        .contact-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            height: 100%;
+        }
+        body.light-mode .contact-card { background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+
+        .info-item { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .info-icon { font-size: 1.5rem; color: var(--gold); min-width: 40px; text-align: center; }
+
+        .form-control, .form-select {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--gold);
+            color: inherit;
+            padding: 12px;
+        }
+        .form-control:focus { background: rgba(255,255,255,0.1); color: inherit; border-color: var(--gold); box-shadow: 0 0 8px rgba(212, 175, 55, 0.4); }
+        body.light-mode .form-control { background: #fff; color: #333; border: 1px solid #ccc; }
+
+        .submit-btn {
+            background: var(--gold); color: #000; border: none; width: 100%;
+            padding: 15px; font-weight: bold; border-radius: 8px; transition: 0.3s;
+        }
+        .submit-btn:hover { background: #b8952d; transform: translateY(-2px); }
+
+        .error-msg { color: #ff4d4d; font-size: 0.85rem; height: 18px; margin-top: 4px; font-weight: bold; }
+
+        /* Modal Customization */
+        .modal-content { border: 2px solid var(--gold); border-radius: 20px; }
+        body.dark-mode .modal-content { background: #1b1b1b; color: white; }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <nav class="navbar navbar-expand-lg fixed-top text-center">
+        <div class="container">
+            <a href="home.html" class="logo">𓂀 Pharaoh</a>
+            <button class="navbar-toggler border-warning" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav mx-auto mb-3 mb-lg-0">
+                    <li class="nav-item"><a href="home.html" class="nav-link" id="link-home">Home</a></li>
+                    <li class="nav-item"><a href="flights.html" class="nav-link" id="link-flights">Flights</a></li>
+                    <li class="nav-item"><a href="hotels.html" class="nav-link" id="link-hotels">Hotels</a></li>
+                    <li class="nav-item"><a href="currency.html" class="nav-link" id="link-currency">Currency</a></li>
+                    <li class="nav-item"><a href="contact.html" class="nav-link" id="link-contact">Contact us</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-2 justify-content-center">
+                    <select id="lang-select" class="form-select form-select-sm w-auto" onchange="saveAndChangeLang()">
+                        <option value="en">English</option>
+                        <option value="ar">العربية</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                    </select>
+                    <button class="btn btn-warning btn-sm fw-bold" onclick="saveAndToggleTheme()" id="theme-btn">🌙</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row g-4">
+            <div class="col-12 col-md-5 col-lg-4">
+                <div class="contact-card">
+                    <h2 id="page-title" class="text-warning mb-3">تواصل معنا</h2>
+                    <p id="page-sub" class="small opacity-75 mb-4">نحن هنا لمساعدتك في رحلتك الملكية.</p>
+                    
+                    <div class="info-item">
+                        <span class="info-icon">📍</span>
+                        <div><strong id="lbl-addr">العنوان</strong><p class="m-0 small" id="val-addr">الإسكندرية، سموحة</p></div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">📞</span>
+                        <div><strong id="lbl-phone">الهاتف</strong><p class="m-0 small">+20 123 456 7890</p></div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">📧</span>
+                        <div><strong id="lbl-email">البريد</strong><p class="m-0 small">support@pharaoh.com</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-7 col-lg-8">
+                <div class="contact-card">
+                    <form id="contactForm" onsubmit="validateAndSend(event)" novalidate>
+                        <div class="row">
+                            <div class="col-12 col-lg-6 mb-3">
+                                <label id="lbl-name" class="fw-bold mb-1">الاسم الكامل</label>
+                                <input type="text" id="name" class="form-control" placeholder="...">
+                                <div id="error-name" class="error-msg"></div>
+                            </div>
+                            <div class="col-12 col-lg-6 mb-3">
+                                <label id="lbl-mail-input" class="fw-bold mb-1">البريد الإلكتروني</label>
+                                <input type="email" id="email" class="form-control" placeholder="mail@example.com">
+                                <div id="error-email" class="error-msg"></div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label id="lbl-msg" class="fw-bold mb-1">رسالتك</label>
+                                <textarea id="message" class="form-control" rows="5"></textarea>
+                                <div id="error-msg-box" class="error-msg"></div>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn" id="btn-send">إرسال الرسالة</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div style="font-size: 3rem;">✉️</div>
+                <h2 class="text-warning" id="modal-title">شكراً لك!</h2>
+                <p id="modal-text">تم استلام رسالتك بنجاح، سنرد عليك قريباً.</p>
+                <button class="submit-btn" data-bs-dismiss="modal" id="modal-btn">موافق</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const translations = {
+            en: { 
+                home:"Home", flights:"Flights", hotels:"Hotels", currency:"Currency", contact:"Contact us", title:"Contact Us", sub:"We are here to help you plan your next royal trip.", addr:"Address", valAddr: "Alexandria, Smouha", phone:"Phone", email:"Email", name:"Full Name", mail_in:"Email Address", msg:"Your Message", send:"Send Message", thanks:"Thank You!", success:"Message received, we'll reply soon.", ok:"OK",
+                errName: "Please enter your name", errEmailAt: "Email must contain @", errText: "Message must be at least 10 characters"
+            },
+            ar: { 
+                home:"الرئيسية", flights:"الطيران", hotels:"الفنادق", currency:"العملة", contact:"اتصل بنا", title:"تواصل معنا", sub:"نحن هنا لمساعدتك في رحلتك الملكية القادمة.", addr:"العنوان", valAddr: "الإسكندرية، سموحة", phone:"الهاتف", email:"البريد الإلكتروني", name:"الاسم الكامل", mail_in:"البريد الإلكتروني", msg:"رسالتك", send:"إرسال الرسالة", thanks:"شكراً لك!", success:"تم استلام رسالتك، سنرد عليك قريباً.", ok:"موافق",
+                errName: "برجاء إدخال الاسم", errEmailAt: "يجب أن يحتوي على @", errText: "الرسالة لا تقل عن 10 حروف"
+            },
+            fr: { 
+                home:"Accueil", flights:"Vols", hotels:"Hôtels", currency:"Devise", contact:"Contact", title:"Contactez-nous", sub:"Nous sommes là pour vous aider.", addr:"Adresse", valAddr: "Alexandrie, Smouha", phone:"Tél", email:"Email", name:"Nom Complet", mail_in:"Email", msg:"Message", send:"Envoyer", thanks:"Merci!", success:"Message reçu.", ok:"OK",
+                errName: "Nom requis", errEmailAt: "Manque @", errText: "10 caractères min"
+            },
+            es: { 
+                home:"Inicio", flights:"Vuelos", hotels:"Hoteles", currency:"Moneda", contact:"Contacto", title:"Contáctenos", sub:"Estamos aquí para ayudarte.", addr:"Dirección", valAddr: "Alejandría, Smouha", phone:"Tel", email:"Email", name:"Nombre Completo", mail_in:"Correo", msg:"Mensaje", send:"Enviar", thanks:"¡Gracias!", success:"Recibido.", ok:"OK",
+                errName: "Nombre requerido", errEmailAt: "Falta @", errText: "Mínimo 10 caracteres"
+            }
+        };
+
+        function applySettings() {
+            const savedTheme = localStorage.getItem('pref-theme') || 'dark';
+            const savedLang = localStorage.getItem('selectedLang') || 'ar';
+            
+            document.body.className = (savedTheme === 'light' ? 'light-mode' : 'dark-mode');
+            document.getElementById('theme-btn').innerText = (savedTheme === 'light' ? "☀️" : "🌙");
+            document.getElementById('lang-select').value = savedLang;
+            updateTexts(savedLang);
+        }
+
+        function saveAndToggleTheme() {
+            const newTheme = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+            localStorage.setItem('pref-theme', newTheme);
+            applySettings();
+        }
+
+        function saveAndChangeLang() {
+            const lang = document.getElementById('lang-select').value;
+            localStorage.setItem('selectedLang', lang);
+            updateTexts(lang);
+        }
+
+        function updateTexts(lang) {
+            const t = translations[lang] || translations['en'];
+            document.getElementById('main-html').dir = (lang === 'ar' ? 'rtl' : 'ltr');
+            
+            // Update Links & UI
+            document.getElementById('link-home').innerText = t.home;
+            document.getElementById('link-flights').innerText = t.flights;
+            document.getElementById('link-hotels').innerText = t.hotels;
+            document.getElementById('link-currency').innerText = t.currency;
+            document.getElementById('link-contact').innerText = t.contact;
+            document.getElementById('page-title').innerText = t.title;
+            document.getElementById('page-sub').innerText = t.sub;
+            document.getElementById('lbl-addr').innerText = t.addr;
+            document.getElementById('val-addr').innerText = t.valAddr;
+            document.getElementById('lbl-phone').innerText = t.phone;
+            document.getElementById('lbl-email').innerText = t.email;
+            document.getElementById('lbl-name').innerText = t.name;
+            document.getElementById('lbl-mail-input').innerText = t.mail_in;
+            document.getElementById('lbl-msg').innerText = t.msg;
+            document.getElementById('btn-send').innerText = t.send;
+            document.getElementById('modal-title').innerText = t.thanks;
+            document.getElementById('modal-text').innerText = t.success;
+            document.getElementById('modal-btn').innerText = t.ok;
+            
+            // Clear errors on lang change
+            document.querySelectorAll('.error-msg').forEach(el => el.innerText = "");
+        }
+
+        function validateAndSend(e) {
+            e.preventDefault();
+            const lang = localStorage.getItem('selectedLang') || 'ar';
+            const t = translations[lang];
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const message = document.getElementById('message').value.trim();
+
+            let isValid = true;
+            if (name === "") { document.getElementById('error-name').innerText = t.errName; isValid = false; } else document.getElementById('error-name').innerText = "";
+            if (!email.includes('@')) { document.getElementById('error-email').innerText = t.errEmailAt; isValid = false; } else document.getElementById('error-email').innerText = "";
+            if (message.length < 10) { document.getElementById('error-msg-box').innerText = t.errText; isValid = false; } else document.getElementById('error-msg-box').innerText = "";
+
+            if (isValid) {
+                const myModal = new bootstrap.Modal(document.getElementById('successModal'));
+                myModal.show();
+                document.getElementById('contactForm').reset();
+            }
+        }
+
+        window.onload = applySettings;
+    </script>
+</body>
+</html>

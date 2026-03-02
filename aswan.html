@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html" class="dark-mode">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aswan - Pharaoh Tours</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --bg-color: #0a0a0a;
+            --card-bg: #161616;
+            --text-color: #ffffff;
+            --desc-color: #ccc;
+            --nav-bg: rgba(0,0,0,0.9);
+        }
+
+        .light-mode {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #1a1a1a;
+            --desc-color: #444;
+            --nav-bg: rgba(255,255,255,0.9);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: 0.3s;
+        }
+
+        /* Navbar */
+        .nav-bar {
+            position: fixed; top: 0; width: 100%; height: 70px;
+            background: var(--nav-bg); backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%; z-index: 2000; box-sizing: border-box;
+            border-bottom: 1px solid var(--gold);
+        }
+
+        .nav-controls { display: flex; gap: 15px; align-items: center; }
+        select, .mode-toggle {
+            background: var(--card-bg); color: var(--gold);
+            border: 1px solid var(--gold); padding: 8px 12px;
+            border-radius: 8px; cursor: pointer; font-weight: bold; outline: none;
+        }
+
+        .back-btn {
+            background: var(--gold); color: #000;
+            text-decoration: none; padding: 10px 20px;
+            border-radius: 8px; font-weight: bold; transition: 0.3s;
+        }
+        .back-btn:hover { background: #fff; transform: translateY(-2px); }
+
+        /* Hero Section */
+        .hero-section {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            margin-top: 70px;
+            overflow: hidden;
+        }
+
+        .hero-section img.hero-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 2;
+        }
+
+        .hero-overlay h1 {
+            color: var(--gold);
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            text-shadow: 2px 4px 15px rgba(0,0,0,0.9);
+            text-align: center;
+            margin: 0;
+            padding: 0 20px;
+        }
+
+        /* Container */
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            overflow: hidden;
+            border: 1px solid rgba(212,175,55,0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .card img {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            display: block;
+            object-fit: cover;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .card-body { padding: 30px; text-align: center; }
+        .card-body h3 { color: var(--gold); font-size: 1.8rem; margin: 0 0 15px 0; }
+        .card-body p { font-size: 1.1rem; color: var(--desc-color); line-height: 1.8; margin: 0; }
+
+        /* Booking Button Style */
+        .booking-section {
+            text-align: center;
+            margin: 50px 0 80px 0;
+        }
+
+        .book-btn {
+            background: linear-gradient(45deg, var(--gold), #b38f2d);
+            color: #000;
+            text-decoration: none;
+            padding: 18px 50px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            border-radius: 50px;
+            transition: 0.4s;
+            display: inline-block;
+            box-shadow: 0 8px 20px rgba(212,175,55,0.3);
+            border: 2px solid transparent;
+        }
+
+        .book-btn:hover {
+            background: transparent;
+            color: var(--gold);
+            border-color: var(--gold);
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 12px 25px rgba(212,175,55,0.5);
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <nav class="nav-bar">
+        <div class="nav-controls">
+            <select id="langPicker" onchange="changeLanguage()">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+            </select>
+            <button class="mode-toggle" id="theme-btn" onclick="toggleTheme()">🌙</button>
+        </div>
+        <a href="home.html" class="back-btn" id="nav-back">الرجوع للرئيسية</a>
+    </nav>
+
+    <header class="hero-section">
+        <img src="./image/اسوان.png" alt="Aswan Nile" class="hero-bg">
+        <div class="hero-overlay">
+            <h1 id="hero-text">أسوان: بلاد الذهب</h1>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="content-grid"></div>
+
+        <div class="booking-section">
+            <a href="flights.html" class="book-btn" id="book-ticket-btn">حجز التذاكر الآن</a>
+        </div>
+    </main>
+
+    <script>
+        const content = {
+            ar: {
+                hero: "أسوان: بلاد الذهب", back: "الرجوع للرئيسية", book: "حجز التذاكر الآن",
+                landmarks: [
+                    { name: "معبد فيلة", desc: "جوهرة النيل، معبد مخصص للإلهة إيزيس يقع في جزيرة خلابة وسط النيل.", img: "image/فيله.png" },
+                    { name: "أبو سمبل", desc: "المعجزة الهندسية للملك رمسيس الثاني، حيث تتعامد الشمس على وجهه مرتين سنوياً.",  img: "image/سمبل.png"  },
+                    { name: "القرية النوبية", desc: "تجسد الألوان المبهجة والطيبة النوبية الأصيلة في بيوت منحوتة على ضفاف النيل.",  img: "image/النوبه.png"  }
+                ]
+            },
+            en: {
+                hero: "Aswan: The Land of Gold", back: "Back Home", book: "Book Tickets Now",
+                landmarks: [
+                    { name: "Philae Temple", desc: "The jewel of the Nile, dedicated to the goddess Isis on a beautiful island.",  img: "image/فيله.png"  },
+                    { name: "Abu Simbel", desc: "The engineering marvel of Ramses II, where the sun illuminates his face twice a year.",  img: "image/سمبل.png"  },
+                    { name: "Nubian Village", desc: "Experience the colorful houses and authentic Nubian hospitality on the Nile banks.",  img: "image/النوبه.png"  }
+                ]
+            },
+            fr: {
+                hero: "Assouan: La Terre d'Or", back: "Accueil", book: "Réserver des billets",
+                landmarks: [
+                    { name: "Temple de Philae", desc: "Le joyau du Nil, dédié à la déesse Isis.",  img: "image/فيله.png"  },
+                    { name: "Abou Simbel", desc: "La merveille d'ingénierie du roi Ramsès II.",  img: "image/سمبل.png"  },
+                    { name: "Village Nubien", desc: "Maisons colorées et hospitalité nubienne authentique.",  img: "image/النوبه.png"  }
+                ]
+            },
+            es: {
+                hero: "Asuán: La Tierra del Oro", back: "Inicio", book: "Reservar Entradas",
+                landmarks: [
+                    { name: "Templo de Philae", desc: "La joya del Nilo, dedicada a la diosa Isis.",  img: "image/فيله.png"  },
+                    { name: "Abu Simbel", desc: "La maravilla de ingeniería del rey Ramsés II.",  img: "image/سمبل.png"  },
+                    { name: "Pueblo Nubio", desc: "Casas coloridas y auténtica hospitalidad nubia.",  img: "image/النوبه.png"  }
+                ]
+            }
+        };
+
+        // --- وظائف الربط الموحدة ---
+
+        function applyTheme(theme) {
+            const html = document.getElementById('main-html');
+            const btn = document.getElementById('theme-btn');
+            
+            if (theme === 'light' || theme === 'light-mode') {
+                html.classList.remove('dark-mode');
+                html.classList.add('light-mode');
+                if(btn) btn.innerText = "☀️";
+                localStorage.setItem('theme', 'light-mode');
+                localStorage.setItem('pref-theme', 'light');
+            } else {
+                html.classList.remove('light-mode');
+                html.classList.add('dark-mode');
+                if(btn) btn.innerText = "🌙";
+                localStorage.setItem('theme', 'dark-mode');
+                localStorage.setItem('pref-theme', 'dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isLight = document.getElementById('main-html').classList.contains('light-mode');
+            applyTheme(isLight ? 'dark-mode' : 'light-mode');
+        }
+
+        function changeLanguage() {
+            const lang = document.getElementById('langPicker').value;
+            localStorage.setItem('selectedLang', lang);
+            renderPage(lang);
+        }
+
+        function renderPage(lang) {
+            const data = content[lang] || content['en'];
+            document.getElementById('hero-text').innerText = data.hero;
+            document.getElementById('nav-back').innerText = data.back;
+            document.getElementById('book-ticket-btn').innerText = data.book;
+            document.getElementById('main-html').dir = (lang === 'ar') ? 'rtl' : 'ltr';
+
+            const grid = document.getElementById('content-grid');
+            grid.innerHTML = data.landmarks.map(item => `
+                <section class="card">
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="card-body">
+                        <h3>${item.name}</h3>
+                        <p>${item.desc}</p>
+                    </div>
+                </section>
+            `).join('');
+        }
+
+        // استرجاع الإعدادات عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            // استرجاع الوضع الليلي (دعم المفتاحين)
+            const savedTheme = localStorage.getItem('theme') || 
+                               (localStorage.getItem('pref-theme') === 'light' ? 'light-mode' : 'dark-mode');
+            applyTheme(savedTheme);
+
+            // استرجاع اللغة
+            const savedLang = localStorage.getItem('selectedLang') || 'ar';
+            if(document.getElementById('langPicker')) {
+                document.getElementById('langPicker').value = savedLang;
+            }
+            renderPage(savedLang);
+        });
+    </script>
+</body>
+</html>
